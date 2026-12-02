@@ -1,0 +1,520 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>PocketIDE</title>
+<style>
+:root{--bg:#f4f5f8;--pn:#ffffff;--tx:#1d2330;--mu:#6b7385;--bd:#dde1e8;--ac:#6d5efc;--c:#8a94a6;--s:#2e8b3d;--k:#a626a4;--n:#c25b00;--f:#2563c9;color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0b0e17;--pn:#131826;--tx:#dfe3ec;--mu:#8b93a6;--bd:#222a3d;--ac:#8b7bff;--c:#6c7589;--s:#8bd18f;--k:#d68cf0;--n:#f0a35e;--f:#7fb0ff;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0b0e17;--pn:#131826;--tx:#dfe3ec;--mu:#8b93a6;--bd:#222a3d;--ac:#8b7bff;--c:#6c7589;--s:#8bd18f;--k:#d68cf0;--n:#f0a35e;--f:#7fb0ff;color-scheme:dark}
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+html{height:100%}
+*{box-sizing:border-box}
+body{height:100%;margin:0;display:flex;flex-direction:column;background:var(--bg);color:var(--tx);font:14px system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow:hidden}
+button{font:inherit;color:inherit;background:var(--pn);border:1px solid var(--bd);border-radius:8px;padding:6px 10px;cursor:pointer}
+button.pr{background:var(--ac);border-color:var(--ac);color:#fff;font-weight:600}
+header{display:flex;align-items:center;gap:6px;padding:6px 8px;background:var(--pn);border-bottom:1px solid var(--bd)}
+header b{flex:1;font-size:15px}
+#tabs{display:flex;overflow-x:auto;background:var(--pn);border-bottom:1px solid var(--bd);min-height:34px}
+.tab{display:flex;align-items:center;gap:6px;padding:7px 10px;white-space:nowrap;color:var(--mu);border-right:1px solid var(--bd);cursor:pointer}
+.tab.on{color:var(--tx);box-shadow:inset 0 -2px var(--ac);background:var(--bg)}
+.tab i{font-style:normal;opacity:.6;padding:0 2px}
+#ed{flex:1;display:flex;min-height:0;position:relative;background:var(--bg)}
+#gut{width:38px;overflow:hidden;border-right:1px solid var(--bd);color:var(--mu);text-align:right;flex:none}
+#gn{margin:0;padding:8px 6px 8px 0;font:13px/20px ui-monospace,Menlo,Consolas,monospace}
+#cw{position:relative;flex:1;min-width:0}
+#hl,#ta{position:absolute;inset:0;margin:0;padding:8px;border:0;font:13px/20px ui-monospace,Menlo,Consolas,monospace;tab-size:2;white-space:pre;letter-spacing:0}
+#hl{overflow:hidden;pointer-events:none;color:var(--tx)}
+#ta{overflow:auto;background:transparent;color:transparent;caret-color:var(--tx);resize:none;outline:none;-webkit-text-fill-color:transparent}
+#ta::selection{background:rgba(47,109,246,.3);-webkit-text-fill-color:transparent}
+.c{color:var(--c);font-style:italic}.s{color:var(--s)}.k{color:var(--k)}.n{color:var(--n)}.f{color:var(--f)}
+#st{padding:3px 10px;font-size:11px;color:var(--mu);background:var(--pn);border-top:1px solid var(--bd)}
+#sym{display:flex;gap:4px;overflow-x:auto;padding:5px;background:var(--pn);border-top:1px solid var(--bd)}
+#sym button{min-width:38px;padding:6px 0;font-family:ui-monospace,Menlo,monospace}
+#pn{display:none;height:45%;flex-direction:column;border-top:2px solid var(--ac);background:var(--pn)}
+#pn.on{display:flex}
+#ph{display:flex;gap:6px;padding:5px 8px;align-items:center;border-bottom:1px solid var(--bd)}
+#ph .sp{flex:1}
+#ph button.sel{border-color:var(--ac);color:var(--ac)}
+#fr{flex:1;border:0;background:#fff;width:100%}
+#co{flex:1;overflow:auto;margin:0;padding:8px;font:12px/18px ui-monospace,Menlo,monospace;white-space:pre-wrap;display:none}
+.er{color:#d33}.wr{color:var(--n)}
+#dr{position:fixed;top:0;bottom:0;left:0;width:78%;max-width:300px;background:var(--pn);border-right:1px solid var(--bd);padding:calc(10px + env(safe-area-inset-top,0px)) 8px 10px;transform:translateX(-105%);transition:transform .2s;z-index:20;overflow:auto}
+#dr.on{transform:none;box-shadow:0 0 40px rgba(0,0,0,.35)}
+#dr h4{margin:4px 4px 10px;display:flex;justify-content:space-between;align-items:center}
+.fi{display:flex;align-items:center;gap:4px;padding:9px 8px;border-radius:8px;cursor:pointer}
+.fi.on{background:var(--bg);color:var(--ac)}
+.fi span{flex:1;overflow:hidden;text-overflow:ellipsis}
+.fi button{padding:2px 7px;border:0;background:none;color:var(--mu)}
+#md{position:fixed;inset:0;background:rgba(0,0,0,.45);display:none;align-items:center;justify-content:center;z-index:30}
+#md.on{display:flex}
+#md div{background:var(--pn);border:1px solid var(--bd);border-radius:12px;padding:14px;width:84%;max-width:340px}
+#md input{width:100%;padding:9px;margin:10px 0;border:1px solid var(--bd);border-radius:8px;background:var(--bg);color:var(--tx);font:inherit}
+#md .r{display:flex;gap:8px;justify-content:flex-end}
+#ai{flex:1;display:none;flex-direction:column;min-height:0}
+#am{flex:1;overflow:auto;padding:8px;display:flex;flex-direction:column;gap:6px}
+.am{padding:8px 10px;border-radius:10px;max-width:92%;white-space:pre-wrap;font-size:13px;background:var(--bg);border:1px solid var(--bd)}
+.am.u{align-self:flex-end;background:var(--ac);color:#fff;border-color:var(--ac)}
+.am pre{margin:6px 0;padding:6px;overflow:auto;background:var(--pn);border-radius:6px;font:12px ui-monospace,monospace}
+.am button{margin:4px 4px 0 0;padding:3px 8px;font-size:12px}
+#aq,#aset{display:flex;gap:6px;padding:4px 8px;overflow-x:auto}
+#ac{display:flex;gap:6px;padding:6px 8px}
+#ac input,#aur,#amo{flex:1;min-width:0;padding:8px;border:1px solid var(--bd);border-radius:8px;background:var(--bg);color:var(--tx);font:inherit}
+#fb{position:fixed;inset:0;background:rgba(0,0,0,.45);display:none;align-items:center;justify-content:center;z-index:30}
+#fb.on{display:flex}
+#fb>div{background:var(--pn);border:1px solid var(--bd);border-radius:12px;padding:12px;width:92%;max-width:420px;max-height:80%;display:flex;flex-direction:column}
+#fp{font:12px ui-monospace,monospace;color:var(--mu);word-break:break-all;margin-bottom:6px}
+#fe{overflow:auto;flex:1}#fe div{padding:9px 6px;border-bottom:1px solid var(--bd)}
+#fb .r{display:flex;gap:6px;justify-content:flex-end;margin-top:8px;flex-wrap:wrap}
+button.pr{background:linear-gradient(135deg,#6d5efc,#22d3ee);border:0;color:#fff}
+header{padding:8px 10px;gap:8px}
+header b{font-size:16px}
+header small{display:block;font-weight:400;font-size:10px;color:var(--mu)}
+header button{display:flex;align-items:center;gap:6px;padding:7px 9px}
+.logo{width:30px;height:30px;border-radius:10px;background:linear-gradient(135deg,#6d5efc,#22d3ee);display:grid;place-items:center;color:#fff}
+.ic{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#nav{display:flex;min-height:54px;background:var(--pn);border-top:1px solid var(--bd)}
+#nav button{flex:1;border:0;border-radius:0;background:none;display:flex;flex-direction:column;align-items:center;gap:2px;padding:7px 0;font-size:11px;color:var(--mu)}
+#nav button.on{color:var(--ac)}
+#home{position:fixed;inset:0 0 calc(56px + env(safe-area-inset-bottom,0px)) 0;z-index:25;overflow:auto;display:none;padding:calc(18px + env(safe-area-inset-top,0px)) 16px 16px;background:radial-gradient(520px 260px at 85% -5%,rgba(109,94,252,.28),transparent),var(--bg)}
+#home.on{display:block}
+.hero h1{margin:0 0 6px;font-size:26px;background:linear-gradient(135deg,#8b7bff,#22d3ee);-webkit-background-clip:text;background-clip:text;color:transparent}
+.hero p{margin:0 0 14px;color:var(--mu);line-height:1.5}
+.idea{display:flex;gap:8px}
+.idea input{flex:1;min-width:0;padding:13px;border-radius:12px;border:1px solid var(--bd);background:var(--pn);color:var(--tx);font:inherit}
+#home h3{margin:18px 2px 8px;font-size:12px;letter-spacing:.8px;text-transform:uppercase;color:var(--mu)}
+#cards{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.card{display:flex;flex-direction:column;align-items:flex-start;gap:4px;text-align:left;padding:14px;border-radius:16px}
+.card b{font-size:15px}.card small{color:var(--mu)}
+.ci{width:38px;height:38px;border-radius:12px;display:grid;place-items:center;color:#fff;background:linear-gradient(135deg,#6d5efc,#22d3ee);margin-bottom:4px}
+.row{display:flex;gap:8px}.row button{flex:1;padding:12px}
+.tip{color:var(--mu);font-size:12px;line-height:1.5}
+#toast{position:fixed;left:50%;bottom:80px;transform:translateX(-50%);background:#111827;color:#fff;padding:8px 14px;border-radius:20px;opacity:0;pointer-events:none;transition:opacity .2s;z-index:40}
+#toast.on{opacity:1}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<symbol id="i-home" viewBox="0 0 24 24"><path d="M3 11l9-8 9 8M5 10v10h5v-6h4v6h5V10"/></symbol>
+<symbol id="i-folder" viewBox="0 0 24 24"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></symbol>
+<symbol id="i-code" viewBox="0 0 24 24"><path d="M8 7l-5 5 5 5M16 7l5 5-5 5M14 4l-4 16"/></symbol>
+<symbol id="i-spark" viewBox="0 0 24 24"><path d="M12 3l2 5 5 2-5 2-2 5-2-5-5-2 5-2zM19 15l.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8z"/></symbol>
+<symbol id="i-play" viewBox="0 0 24 24"><path d="M7 4l13 8-13 8z"/></symbol>
+<symbol id="i-copy" viewBox="0 0 24 24"><path d="M9 9h11v11H9zM5 15V4h11"/></symbol>
+<symbol id="i-moon" viewBox="0 0 24 24"><path d="M20 14A8 8 0 0 1 10 4a8 8 0 1 0 10 10z"/></symbol>
+<symbol id="i-globe" viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/></symbol>
+<symbol id="i-calc" viewBox="0 0 24 24"><path d="M6 3h12v18H6zM9 7h6M9 12h.01M12 12h.01M15 12h.01M9 16h.01M12 16h.01M15 16h.01"/></symbol>
+<symbol id="i-game" viewBox="0 0 24 24"><path d="M6 8h12a4 4 0 0 1 4 4v2a3 3 0 0 1-5 2l-1-1H8l-1 1a3 3 0 0 1-5-2v-2a4 4 0 0 1 4-4zM8 11v3M6.5 12.5h3M16 12h.01M18 13h.01"/></symbol>
+<symbol id="i-todo" viewBox="0 0 24 24"><path d="M9 6h11M9 12h11M9 18h11M4 6l1 1 2-2M4 12l1 1 2-2M4 18l1 1 2-2"/></symbol>
+<symbol id="i-clock" viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM12 7v5l3 2"/></symbol>
+<symbol id="i-term" viewBox="0 0 24 24"><path d="M4 5h16v14H4zM8 10l3 2-3 2M13 15h3"/></symbol>
+</defs></svg>
+<header>
+  <div class="logo"><svg class="ic"><use href="#i-code"/></svg></div>
+  <b>PocketIDE<small>Code likho, app banao</small></b>
+  <button id="bf" aria-label="Folder"><svg class="ic"><use href="#i-folder"/></svg></button>
+  <button id="bc" aria-label="Copy"><svg class="ic"><use href="#i-copy"/></svg></button>
+  <button id="bt" aria-label="Theme"><svg class="ic"><use href="#i-moon"/></svg></button>
+  <button id="br" class="pr"><svg class="ic" style="fill:currentColor"><use href="#i-play"/></svg>Run</button>
+</header>
+<div id="tabs"></div>
+<div id="ed">
+  <div id="gut"><pre id="gn"></pre></div>
+  <div id="cw"><pre id="hl"></pre><textarea id="ta" wrap="off" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off"></textarea></div>
+</div>
+<div id="st"></div>
+<div id="sym"></div>
+<div id="pn">
+  <div id="ph"><button id="pv" class="sel">Preview</button><button id="pc">Console</button><button id="pa">AI</button><span class="sp"></span><button id="px">✕</button></div>
+  <iframe id="fr" sandbox="allow-scripts allow-modals"></iframe>
+  <pre id="co"></pre>
+  <div id="ai"><div id="am"></div><div id="aq"></div><div id="aset"><select id="amo"><option value="off">Offline smart agent</option><option value="llm">Local LLM (OpenAI-compatible)</option></select><input id="aur" value="http://127.0.0.1:8080/v1/chat/completions"></div><div id="ac"><input id="au" placeholder="Poochho: explain, fix, ya code likho..."><button id="as" class="pr">Send</button></div></div>
+</div>
+<nav id="nav">
+  <button id="nh" class="on"><svg class="ic"><use href="#i-home"/></svg>Home</button>
+  <button id="nc"><svg class="ic"><use href="#i-code"/></svg>Code</button>
+  <button id="bm"><svg class="ic"><use href="#i-folder"/></svg>Files</button>
+  <button id="ba"><svg class="ic"><use href="#i-spark"/></svg>AI</button>
+</nav>
+<div id="home" class="on"><div class="hw">
+  <div class="hero"><h1>Namaste! Kya banana hai?</h1><p>Coding aati ho ya na aati ho, bas apna idea likho ya neeche se ek template chuno. Baaki PocketIDE sambhal lega.</p></div>
+  <div class="idea"><input id="hi" placeholder="Jaise: ek calculator banao"><button id="hg" class="pr">Banao</button></div>
+  <h3>Ready templates</h3><div id="cards"></div>
+  <h3>Aapka kaam</h3>
+  <div class="row"><button id="ho2">Phone ka folder kholo</button><button id="hc">Editor me wapas</button></div>
+  <p class="tip">Tip: Run dabao to result dikhega. Kuch badalna ho to Code me jaakar likhe hue shabd badal do aur dobara Run dabao.</p>
+</div></div>
+<div id="toast"></div>
+<div id="dr"><h4>Files <button id="fa">＋ Nayi</button></h4><div id="fl"></div></div>
+<div id="fb"><div><div id="fp"></div><div id="fe"></div><div class="r"><button id="fs">SAF picker</button><button id="fx">Cancel</button><button id="fo" class="pr">Open this folder</button></div></div></div>
+<div id="md"><div><b id="mt"></b><input id="mi"><div class="r"><button id="mx">Cancel</button><button id="mo" class="pr">OK</button></div></div></div>
+<script>
+const $=s=>document.querySelector(s);
+const DEF={
+'index.html':'<!DOCTYPE html>\n<html>\n<head>\n  <meta charset="utf-8">\n  <meta name="viewport" content="width=device-width, initial-scale=1">\n  <link rel="stylesheet" href="style.css">\n</head>\n<body>\n  <h1 id="t">Namaste, PocketIDE!</h1>\n  <button id="b">Click karo</button>\n  <script src="app.js"><\/script>\n</body>\n</html>',
+'style.css':'body {\n  font-family: sans-serif;\n  text-align: center;\n  padding: 40px;\n  background: #101826;\n  color: #fff;\n}\nbutton {\n  padding: 10px 18px;\n  font-size: 16px;\n}',
+'app.js':'let n = 0;\nconst b = document.getElementById("b");\n\nb.onclick = () => {\n  n++;\n  document.getElementById("t").textContent = "Clicks: " + n;\n  console.log("click number", n);\n};\n\nfunction fib(x) {\n  return x < 2 ? x : fib(x - 1) + fib(x - 2);\n}\nconsole.log("fib(10) =", fib(10));'
+};
+let files,tabs,cur;
+try{const d=JSON.parse(localStorage.getItem('pide')||'null');if(d&&d.files){files=d.files;tabs=d.tabs;cur=d.cur}}catch(e){}
+if(!files||!files[cur]&&files[cur]!==''){files=Object.assign({},DEF);tabs=['index.html','app.js'];cur='index.html'}
+let tm;
+let proj=false;
+function save(){clearTimeout(tm);tm=setTimeout(()=>{if(proj){try{Android.saveFile(cur,files[cur])}catch(e){}return}try{localStorage.setItem('pide',JSON.stringify({files,tabs,cur}))}catch(e){}},300)}
+const ext=n=>(n.split('.').pop()||'').toLowerCase();
+const esc=s=>s.replace(/&/g,'&amp;').replace(/</g,'&lt;');
+const NAMES={js:'JavaScript',html:'HTML',css:'CSS',py:'Python',json:'JSON',cs:'C#',java:'Java',cpp:'C++',c:'C',ts:'TypeScript',md:'Markdown',txt:'Text'};
+const KW='break|case|catch|class|const|continue|default|delete|do|else|export|extends|finally|for|from|function|if|import|in|instanceof|let|new|of|return|static|super|switch|this|throw|try|typeof|var|void|while|yield|async|await|true|false|null|undefined|def|elif|lambda|pass|print|self|None|True|False|and|or|not|is|with|as|raise|int|string|bool|public|private|using|namespace|interface|enum|struct|include|package';
+const RG=new RegExp(/(\/\/.*|#.*|\/\*[\s\S]*?\*\/)|("(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'|`(?:\\.|[^`\\])*`)|\b(KW)\b|\b(\d+\.?\d*)\b|([A-Za-z_$][\w$]*(?=\())/.source.replace('KW',KW),'g');
+const RH=/(<!--[\s\S]*?-->)|(<\/?[A-Za-z][\w-]*)|("[^"]*"|'[^']*')|(\s[\w:@-]+(?==))/g;
+const RC=/(\/\*[\s\S]*?\*\/)|([.#]?[A-Za-z-]+(?=\s*:))|("[^"]*"|'[^']*')|(#[0-9a-fA-F]{3,8}\b|\b\d+\.?\d*(?:px|em|rem|%|vh|vw|s)?)/g;
+function hl(code,e){
+  let re=RG,cl=['c','s','k','n','f'];
+  if(e=='html'||e=='xml'){re=RH;cl=['c','k','s','n']}
+  else if(e=='css'){re=RC;cl=['c','f','s','n']}
+  else if(e=='md'||e=='txt'||e=='json'&&0)return esc(code);
+  re.lastIndex=0;let out='',last=0,m;
+  while((m=re.exec(code))){
+    if(!m[0]){re.lastIndex++;continue}
+    let i=1;while(m[i]===undefined)i++;
+    out+=esc(code.slice(last,m.index))+'<span class="'+cl[i-1]+'">'+esc(m[0])+'</span>';
+    last=m.index+m[0].length;
+  }
+  return out+esc(code.slice(last));
+}
+const ta=$('#ta');
+function render(){
+  const v=ta.value;files[cur]=v;
+  $('#hl').innerHTML=hl(v,ext(cur))+'\n ';
+  const n=v.split('\n').length;let g='';for(let i=1;i<=n;i++)g+=i+'\n';
+  $('#gn').textContent=g;sync();status();
+}
+function sync(){$('#hl').scrollTop=ta.scrollTop;$('#hl').scrollLeft=ta.scrollLeft;$('#gn').style.transform='translateY('+(-ta.scrollTop)+'px)'}
+function status(){
+  const p=ta.value.slice(0,ta.selectionStart).split('\n');
+  $('#st').textContent='Ln '+p.length+', Col '+(p[p.length-1].length+1)+'  ·  '+(NAMES[ext(cur)]||'Text')+'  ·  '+cur;
+}
+function ins(t){ta.focus();ta.setRangeText(t,ta.selectionStart,ta.selectionEnd,'end');render();save()}
+ta.addEventListener('scroll',sync);
+ta.addEventListener('input',()=>{render();save()});
+ta.addEventListener('keyup',status);ta.addEventListener('click',status);
+const PR={'(':')','[':']','{':'}','"':'"',"'":"'",'`':'`'};
+ta.addEventListener('keydown',e=>{
+  if(e.ctrlKey||e.metaKey||e.altKey)return;
+  const s=ta.selectionStart,en=ta.selectionEnd,v=ta.value,k=e.key;
+  if(k==='Tab'){e.preventDefault();ins('  ')}
+  else if(k==='Enter'){
+    e.preventDefault();
+    const ls=v.lastIndexOf('\n',s-1)+1,ind=v.slice(ls,s).match(/^\s*/)[0],pc=v[s-1]||'',nc=v[s]||'';
+    if(pc&&'{[('.includes(pc)&&nc===PR[pc]){ins('\n'+ind+'  \n'+ind);ta.selectionStart=ta.selectionEnd=s+1+ind.length+2;status()}
+    else ins('\n'+ind+(pc&&'{[(:'.includes(pc)?'  ':''));
+  }
+  else if(k.length===1&&')]}"\'`'.includes(k)&&v[s]===k&&s===en){e.preventDefault();ta.selectionStart=ta.selectionEnd=s+1}
+  else if(k.length===1&&PR[k]){
+    if(s!==en){e.preventDefault();ta.setRangeText(k+v.slice(s,en)+PR[k],s,en,'end');render();save();return}
+    if('"\'`'.includes(k)&&/\w/.test(v[s-1]||''))return;
+    e.preventDefault();ins(k+PR[k]);ta.selectionStart=ta.selectionEnd=s+1;
+  }
+});
+function tabsR(){
+  $('#tabs').innerHTML='';
+  tabs.forEach(n=>{
+    const d=document.createElement('div');d.className='tab'+(n==cur?' on':'');
+    d.innerHTML='<span>'+esc(n)+'</span><i>✕</i>';
+    d.onclick=e=>{if(e.target.tagName=='I')closeTab(n);else openF(n)};
+    $('#tabs').appendChild(d);
+  });
+}
+function filesR(){
+  $('#fl').innerHTML='';
+  Object.keys(files).forEach(n=>{
+    const d=document.createElement('div');d.className='fi'+(n==cur?' on':'');
+    d.innerHTML='<span>'+esc(n)+'</span><button data-a="r">✎</button><button data-a="d">🗑</button>';
+    d.onclick=e=>{
+      const a=e.target.dataset.a;
+      if(a=='r')ask('Naya naam',n,v=>rename(n,v));
+      else if(a=='d'){
+        if(e.target.dataset.s){delF(n)}
+        else{e.target.dataset.s=1;e.target.textContent='Pakka?';setTimeout(()=>filesR(),2500)}
+      }else{openF(n);$('#dr').classList.remove('on')}
+    };
+    $('#fl').appendChild(d);
+  });
+}
+function openF(n){
+  if(!tabs.includes(n))tabs.push(n);
+  cur=n;ta.value=files[n];tabsR();filesR();render();save();ta.scrollTop=0;
+}
+function closeTab(n){
+  tabs=tabs.filter(x=>x!=n);
+  if(!tabs.length){const k=Object.keys(files);if(k.length)tabs=[k[0]]}
+  if(cur==n||!tabs.includes(cur))cur=tabs[0];
+  if(!cur){ta.value='';return}
+  openF(cur);
+}
+function newF(n){
+  n=n.trim();if(!n||files[n]!=null)return;
+  files[n]='';openF(n);
+}
+function rename(o,n){if(proj)return alert('Folder mode me rename abhi supported nahi hai.');
+  n=n.trim();if(!n||files[n]!=null||o==n)return;
+  const nf={};Object.keys(files).forEach(k=>nf[k==o?n:k]=files[k]);files=nf;
+  tabs=tabs.map(x=>x==o?n:x);if(cur==o)cur=n;openF(cur);
+}
+function delF(n){if(proj)return alert('Folder mode me delete abhi supported nahi hai.');
+  delete files[n];tabs=tabs.filter(x=>x!=n);
+  const k=Object.keys(files);
+  if(!k.length){files['untitled.txt']='';tabs=['untitled.txt'];cur='untitled.txt'}
+  else if(cur==n){if(!tabs.length)tabs=[k[0]];cur=tabs[0]}
+  openF(cur);
+}
+let mcb;
+function ask(t,v,cb){$('#mt').textContent=t;$('#mi').value=v;mcb=cb;$('#md').classList.add('on');setTimeout(()=>$('#mi').focus(),50)}
+$('#mx').onclick=()=>$('#md').classList.remove('on');
+$('#mo').onclick=()=>{$('#md').classList.remove('on');mcb&&mcb($('#mi').value)};
+$('#fa').onclick=()=>ask('Nayi file ka naam','untitled.js',newF);
+$('#bm').onclick=()=>$('#dr').classList.toggle('on');
+$('#bt').onclick=()=>{
+  const r=document.documentElement,d=r.dataset.theme?r.dataset.theme=='dark':matchMedia('(prefers-color-scheme:dark)').matches;
+  r.dataset.theme=d?'light':'dark';
+};
+$('#bc').onclick=async()=>{try{await navigator.clipboard.writeText(ta.value);toast('Copied')}catch(e){ta.select()}};
+document.addEventListener('pointerdown',e=>{if(!$('#dr').contains(e.target)&&!$('#bm').contains(e.target))$('#dr').classList.remove('on')});
+['Tab','{','}','(',')','[',']',';','"',"'",'=','<','>','/','!',':','.',',','_','+','-','*','&','|','#'].forEach(s=>{
+  const b=document.createElement('button');b.textContent=s=='Tab'?'⇥':s;
+  b.onpointerdown=e=>e.preventDefault();
+  b.onclick=()=>ins(s=='Tab'?'  ':s);
+  $('#sym').appendChild(b);
+});
+const safe=s=>s.replace(/<\/script/gi,'<\\/script');
+const CAP='<script>(function(){function p(t,a){try{parent.postMessage({pide:1,t:t,m:a.map(function(x){try{return typeof x==="object"?JSON.stringify(x):String(x)}catch(e){return String(x)}}).join(" ")},"*")}catch(e){}}["log","warn","error","info"].forEach(function(k){var o=console[k];console[k]=function(){p(k,[].slice.call(arguments));o.apply(console,arguments)}});addEventListener("error",function(e){p("error",[e.message+" (line "+e.lineno+")"])})})()<\/script>';
+function build(){
+  const e=ext(cur);let h;
+  if(e=='html')h=files[cur];
+  else if(e=='js')h='<!DOCTYPE html><html><body><script>'+safe(files[cur])+'<\/script></body></html>';
+  else if(files['index.html'])h=files['index.html'];
+  else return null;
+  h=h.replace(/<link[^>]*href=["']([^"']+)["'][^>]*>/g,(m,f)=>files[f]!=null?'<style>'+files[f]+'</style>':m);
+  h=h.replace(/<script([^>]*)src=["']([^"']+)["']([^>]*)><\/script>/g,(m,a,f,b)=>files[f]!=null?'<script'+a+b+'>'+safe(files[f])+'<\/script>':m);
+  return /<head[^>]*>/i.test(h)?h.replace(/<head[^>]*>/i,m=>m+CAP):CAP+h;
+}
+function showP(w){
+  [['pv','p'],['pc','c'],['pa','a']].forEach(([i,k])=>$('#'+i).classList.toggle('sel',w==k));
+  $('#fr').style.display=w=='p'?'block':'none';$('#co').style.display=w=='c'?'block':'none';$('#ai').style.display=w=='a'?'flex':'none';
+  $('#pn').style.height=w=='a'?'65%':'';
+}
+$('#pv').onclick=()=>showP('p');$('#pc').onclick=()=>showP('c');$('#pa').onclick=()=>showP('a');
+$('#ba').onclick=()=>{$('#pn').classList.add('on');showP('a')};
+$('#px').onclick=()=>$('#pn').classList.remove('on');
+$('#br').onclick=()=>{
+  const h=build();$('#co').innerHTML='';
+  if(h==null){$('#co').textContent='Is file ko chalane ke liye browser mode kaam nahi karta. HTML ya JS file kholo.';showP('c');$('#pn').classList.add('on');return}
+  $('#fr').srcdoc=h;showP('p');$('#pn').classList.add('on');
+};
+addEventListener('message',e=>{
+  const d=e.data;if(!d||!d.pide)return;
+  const l=document.createElement('div');l.className=d.t=='error'?'er':d.t=='warn'?'wr':'';
+  l.textContent=(d.t=='log'||d.t=='info'?'› ':d.t+': ')+d.m;$('#co').appendChild(l);
+});
+/* ---------- AI agent ---------- */
+const mk=(t,f)=>{const b=document.createElement('button');b.textContent=t;b.onclick=f;return b};
+function say(role,text,btns){
+  const d=document.createElement('div');d.className='am '+role;
+  text.split(/```(?:\w*)\n?([\s\S]*?)```/).forEach((p,i)=>{
+    if(i%2){const pre=document.createElement('pre');pre.textContent=p.trim();d.appendChild(pre);
+      d.appendChild(mk('Insert',()=>ins(p.trim()+'\n')));
+      d.appendChild(mk('Replace file',()=>{ta.value=p.trim()+'\n';render();save()}))}
+    else if(p.trim()){const s=document.createElement('div');s.textContent=p.trim();d.appendChild(s)}
+  });
+  (btns||[]).forEach(x=>d.appendChild(mk(x[0],x[1])));
+  $('#am').appendChild(d);$('#am').scrollTop=1e9;
+}
+function analyze(c,e){
+  const o=[],add=(msg,fix)=>o.push({msg,fix});
+  if(['js','ts','css','java','cs','cpp','c','json','py'].includes(e)){
+    const st=[],P={')':'(',']':'[','}':'{'};let q='',bad=0,line=1;
+    for(let i=0;i<c.length;i++){const ch=c[i];if(ch=='\n')line++;
+      if(q){if(ch=='\\')i++;else if(ch==q)q='';else if(ch=='\n'&&q!='`')q='';continue}
+      if('"\'`'.includes(ch)){q=ch;continue}
+      if('([{'.includes(ch))st.push([ch,line]);
+      else if(P[ch]){const t=st.pop();if(!t||t[0]!=P[ch]){add('Line '+line+': "'+ch+'" ka jodi nahi mila');bad=1;break}}}
+    if(!bad&&st.length){const t=st[st.length-1];add('Line '+t[1]+': "'+t[0]+'" band nahi hua')}
+  }
+  if(e=='js'||e=='ts'){
+    if(/\bvar\s/.test(c))add('var ki jagah let/const use karo',t=>t.replace(/\bvar\s/g,'let '));
+    if(/(?<![=!<>])==(?!=)|!=(?!=)/.test(c))add('== aur != ki jagah === aur !== use karo',t=>t.replace(/(?<![=!<>])==(?!=)/g,'===').replace(/!=(?!=)/g,'!=='));
+    const n=(c.match(/console\.log/g)||[]).length;if(n)add(n+' console.log mile (release se pehle hata do)');
+  }
+  if(e=='html'){
+    if(!/<!doctype/i.test(c))add('<!DOCTYPE html> missing',t=>'<!DOCTYPE html>\n'+t);
+    if(!/name=["']viewport/i.test(c))add('Mobile viewport meta missing',t=>/<head[^>]*>/i.test(t)?t.replace(/<head[^>]*>/i,m=>m+'\n  <meta name="viewport" content="width=device-width, initial-scale=1">'):t);
+    if(/<img(?![^>]*\balt=)/i.test(c))add('Kuch <img> me alt nahi hai');
+    const ids=[...c.matchAll(/\bid=["']([^"']+)/g)].map(m=>m[1]),d=ids.filter((x,i)=>ids.indexOf(x)!=i);
+    if(d.length)add('Duplicate id: '+[...new Set(d)].join(', '));
+  }
+  if(e=='py'){
+    c.split('\n').forEach((s,i)=>{if(/^\s*(def|if|elif|for|while|class|try|except|finally|with)\b[^#]*[^:\s#]\s*$/.test(s)&&!/[(\[{,\\]\s*$/.test(s))add('Line '+(i+1)+': ":" lagana bhool gaye?')});
+    if(/^\t/m.test(c)&&/^ +\S/m.test(c))add('Tab aur space mix hain (IndentationError ho sakta hai)',t=>t.replace(/^\t+/gm,m=>'    '.repeat(m.length)));
+  }
+  const td=(c.match(/TODO|FIXME/g)||[]).length;if(td)add(td+' TODO/FIXME baaki hain');
+  const ll=c.split('\n').filter(s=>s.length>120).length;if(ll)add(ll+' lines 120 characters se lambi hain');
+  return o;
+}
+function explain(c,e){
+  const fn=[...c.matchAll(/(?:function|def|class)\s+(\w+)|(?:const|let|var)\s+(\w+)\s*=\s*(?:async\s*)?(?:\([^)]*\)|\w+)\s*=>/g)].map(m=>m[1]||m[2]);
+  const im=(c.match(/^\s*(import|from|using|#include|require)\b.*/gm)||[]).length;
+  return cur+' ('+(NAMES[e]||'Text')+'): '+c.split('\n').length+' lines, '+c.length+' characters.\nFunctions/classes: '+(fn.length?fn.join(', '):'koi nahi')+'.\nImports/includes: '+im+'.'+(e=='html'?'\nIs page me '+(c.match(/<[a-z][\w-]*/gi)||[]).length+' tags hain.':'');
+}
+const SN={js:{loop:'for (let i = 0; i < 10; i++) {\n  console.log(i);\n}',fetch:'async function load(url) {\n  const r = await fetch(url);\n  if (!r.ok) throw new Error(r.status);\n  return r.json();\n}',class:'class Person {\n  constructor(name) {\n    this.name = name;\n  }\n  hello() {\n    return "Hi " + this.name;\n  }\n}',click:'document.querySelector("#b").addEventListener("click", () => {\n  alert("Clicked");\n});',timer:'setInterval(() => {\n  console.log(new Date().toLocaleTimeString());\n}, 1000);',sort:'arr.sort((a, b) => a - b);'},py:{loop:'for i in range(10):\n    print(i)',class:'class Person:\n    def __init__(self, name):\n        self.name = name\n\n    def hello(self):\n        return "Hi " + self.name',file:'with open("data.txt") as f:\n    text = f.read()',sort:'items.sort(key=lambda x: x)',def:'def add(a, b):\n    return a + b'}};
+function offline(q){
+  const l=q.toLowerCase(),e=ext(cur),c=ta.value;let m0;
+  if(/banao|bana do|make|create/.test(l)&&!/project|folder/.test(l))return idea(q);
+  if(/project|folder|analy/.test(l))return say('b',report());
+  if((m0=q.match(/^(?:find|search|dhundo)\s+(.+)/i)))return say('b',grep(m0[1]));
+  if(/explain|samjh|kya karta/.test(l))return say('b',explain(c,e));
+  if(/fix|check|error|bug|galat|review|sahi/.test(l)){
+    const is=analyze(c,e);if(!is.length)return say('b','Koi problem nahi mili. Code theek lag raha hai.');
+    const fx=is.filter(i=>i.fix);
+    return say('b',is.map(i=>'• '+i.msg).join('\n'),fx.length?[['Apply '+fx.length+' fixes',()=>{let t=ta.value;fx.forEach(i=>t=i.fix(t));ta.value=t;render();save();say('b','Fixes lag gaye.')}]]:[]);
+  }
+  const m=SN[e=='py'?'py':'js'],k=Object.keys(m).find(k=>l.includes(k));
+  if(k)return say('b','Ye lo:\n```\n'+m[k]+'\n```');
+  say('b','Offline agent ye kar sakta hai: explain, check/fix, aur snippets (loop, fetch, class, click, timer, sort). Poori AI chat ke liye Local LLM mode chuno.');
+}
+async function llm(msg){
+  const sys='You are a coding assistant inside a mobile IDE. Be brief. When you change code, return the full corrected file in one fenced code block.';
+  const r=await fetch($('#aur').value,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({model:'local',temperature:0.2,max_tokens:800,messages:[{role:'system',content:sys},{role:'user',content:(proj?'Project files: '+Object.keys(files).slice(0,80).join(', ')+'\n':'')+'File '+cur+':\n```\n'+ta.value.slice(0,6000)+'\n```\n'+msg}]})});
+  const j=await r.json();return j.choices[0].message.content;
+}
+async function ask2(q){
+  q=q.trim();if(!q)return;say('u',q);$('#au').value='';
+  if($('#amo').value=='llm'){
+    say('b','Soch raha hoon…');
+    try{const t=await llm(q);$('#am').lastChild.remove();say('b',t)}
+    catch(e){$('#am').lastChild.remove();say('b','Local LLM se connect nahi hua. Termux me llama-server chalao, ya Offline mode use karo.')}
+    return;
+  }
+  offline(q);
+}
+['Explain','Check and fix','Loop snippet','Fetch snippet'].forEach(t=>$('#aq').appendChild(mk(t,()=>ask2(t=='Check and fix'?'fix':t=='Explain'?'explain':t=='Loop snippet'?'loop':'fetch'))));
+$('#as').onclick=()=>ask2($('#au').value);
+$('#au').addEventListener('keydown',e=>{if(e.key==='Enter')ask2($('#au').value)});
+try{const a=JSON.parse(localStorage.getItem('pide_ai')||'null');if(a){$('#amo').value=a.m;$('#aur').value=a.u}}catch(e){}
+const saveAi=()=>{try{localStorage.setItem('pide_ai',JSON.stringify({m:$('#amo').value,u:$('#aur').value}))}catch(e){}};
+$('#amo').onchange=saveAi;$('#aur').onchange=saveAi;
+say('b','Namaste! Main PocketIDE agent hoon. Offline mode me explain, check/fix aur snippets deta hoon, bina kisi API key ke. Local LLM mode me aap apna model (llama-server) jod sakte ho.');
+
+let fpath='/storage/emulated/0';
+function browse(p){
+  let d;try{d=JSON.parse(Android.listDir(p))}catch(e){d={ok:false,items:[]}}
+  if(!d.ok){alert('Ye folder nahi khul raha.');return}
+  fpath=p;$('#fp').textContent=p;const el=$('#fe');el.innerHTML='';
+  const up=document.createElement('div');up.textContent='⬆ ..';
+  up.onclick=()=>browse(p.replace(/\/[^\/]*$/,'')||'/');el.appendChild(up);
+  d.items.forEach(x=>{const r=document.createElement('div');r.textContent=(x.d?'📁 ':'📄 ')+x.n;
+    if(x.d)r.onclick=()=>browse((p=='/'?'':p)+'/'+x.n);else r.style.opacity=.55;el.appendChild(r)});
+}
+$('#bf').onclick=()=>{
+  if(!window.Android)return alert('Folder access sirf APK app me kaam karta hai.');
+  if(!Android.hasAllFiles()){Android.requestAllFiles();alert('Permission screen me Allow dabake wapas aao, phir folder button dubara dabao.');return}
+  $('#fb').classList.add('on');browse(fpath);
+};
+$('#fx').onclick=()=>$('#fb').classList.remove('on');
+$('#fo').onclick=()=>{$('#fb').classList.remove('on');Android.openPath(fpath)};
+$('#fs').onclick=()=>{$('#fb').classList.remove('on');Android.pickFolder()};
+window.onFolder=s=>{const d=JSON.parse(s),k=Object.keys(d.files);
+  if(!k.length){alert('Is folder me padhne layak text file nahi mili.');return}
+  files=d.files;proj=true;tabs=[];
+  openF(k.find(x=>/readme|index\./i.test(x))||k[0]);$('#dr').classList.remove('on');
+  $('#pn').classList.add('on');showP('a');
+  say('b','Folder "'+d.name+'" khul gaya: '+k.length+' files'+(d.truncated?' (limit ki wajah se kuch files chhodi gayi)':'')+'. "project" likho analysis ke liye. Edits seedha asli files me save hote hain.');
+};
+function report(){
+  const ks=Object.keys(files),by={},big=[];let tl=0,td=0,is=0;
+  ks.forEach(k=>{const c=files[k],e=ext(k),n=c.split('\n').length;tl+=n;by[e]=by[e]||[0,0];by[e][0]++;by[e][1]+=n;big.push([k,n]);
+    td+=(c.match(/TODO|FIXME/g)||[]).length;
+    try{is+=analyze(c,e).filter(i=>!/TODO|console\.log|lambi/.test(i.msg)).length}catch(x){}});
+  big.sort((a,b)=>b[1]-a[1]);
+  return ks.length+' files, '+tl+' lines.\nLanguages: '+Object.entries(by).sort((a,b)=>b[1][1]-a[1][1]).map(([e,v])=>'.'+e+' '+v[0]+' files/'+v[1]+' lines').join(', ')+'\nSabse badi files: '+big.slice(0,5).map(b=>b[0]+' ('+b[1]+')').join(', ')+'\nTODO/FIXME: '+td+'\nCode issues (bracket, var, ==, HTML): '+is+'\n"find kuch" likho poore project me dhundne ke liye.';
+}
+function grep(q){const o=[],lq=q.toLowerCase();for(const k in files)files[k].split('\n').forEach((l,i)=>{if(o.length<30&&l.toLowerCase().includes(lq))o.push(k+':'+(i+1)+'  '+l.trim().slice(0,80))});return o.length?o.join('\n'):'Kuch nahi mila.'}
+$('#aq').appendChild(mk('Project analysis',()=>ask2('project')));
+const H='<!DOCTYPE html>\n<html>\n<head>\n<meta charset="utf-8">\n<meta name="viewport" content="width=device-width,initial-scale=1">\n<style>\nbody{font-family:system-ui,sans-serif;margin:0;padding:28px 20px;background:#0f172a;color:#f1f5f9;text-align:center}\nbutton{padding:12px 18px;border:0;border-radius:12px;background:#6d5efc;color:#fff;font-size:16px;margin:4px}\ninput{padding:12px;border-radius:10px;border:0;font-size:16px}\n</style>\n</head>\n<body>\n';
+const F='\n</body>\n</html>';
+const TPL=[
+['Website','Apna business page','index.html',H+`<h1>Mera Business</h1>
+<p>Yahan apni kahani likho.</p>
+<button onclick="alert('Call: 99999 99999')">Contact karo</button>`+F,'globe'],
+['Calculator','Jodo, ghatao, guna','calculator.html',H+`<h2>Calculator</h2>
+<input id="a" type="number" placeholder="Pehla number"><br><br>
+<input id="b" type="number" placeholder="Doosra number"><br><br>
+<button onclick="r(0)">+</button><button onclick="r(1)">-</button><button onclick="r(2)">x</button><button onclick="r(3)">/</button>
+<h1 id="o">Jawab yahan</h1>
+<script>
+function r(k){
+  var x=+document.getElementById("a").value, y=+document.getElementById("b").value;
+  document.getElementById("o").textContent=[x+y,x-y,x*y,x/y][k];
+}
+<\/script>`+F,'calc'],
+['Quiz game','Sawal aur jawab','quiz.html',H+`<h2 id="q">Bharat ki rajdhani kaunsi hai?</h2>
+<button onclick="c(0)">Mumbai</button><button onclick="c(1)">Delhi</button><button onclick="c(2)">Kolkata</button>
+<h3 id="m"></h3>
+<script>
+function c(i){
+  document.getElementById("m").textContent = i==1 ? "Sahi jawab!" : "Galat, dobara try karo";
+}
+<\/script>`+F,'game'],
+['To-do list','Apne kaam likho','todo.html',H+`<h2>Meri List</h2>
+<input id="t" placeholder="Kaam likho"> <button onclick="add()">Add</button>
+<ul id="l" style="list-style:none;padding:0"></ul>
+<script>
+function add(){
+  var t=document.getElementById("t");
+  if(!t.value) return;
+  var li=document.createElement("li");
+  li.textContent=t.value;
+  li.style.cssText="padding:10px;margin:8px 0;background:#1e293b;border-radius:8px";
+  li.onclick=function(){ li.style.textDecoration="line-through"; };
+  document.getElementById("l").appendChild(li);
+  t.value="";
+}
+<\/script>`+F,'todo'],
+['Digital clock','Live samay','clock.html',H+`<h1 id="c" style="font-size:56px"></h1>
+<script>
+setInterval(function(){
+  document.getElementById("c").textContent = new Date().toLocaleTimeString();
+},1000);
+<\/script>`+F,'clock'],
+['Python script','Pehla program','main.py','name = "Dost"\nprint("Namaste", name)\nfor i in range(3):\n    print("Count:", i)\n','term']
+];
+function toast(t){const e=$('#toast');e.textContent=t;e.classList.add('on');setTimeout(()=>e.classList.remove('on'),1500)}
+function mkT(i){
+  const t=TPL[i];if(proj){proj=false;files={};tabs=[]}
+  const p=t[2].split('.');let n=t[2],k=1;while(files[n]!=null)n=p[0]+(++k)+'.'+p[1];
+  files[n]=t[3];openF(n);$('#home').classList.remove('on');nv('nc');
+  if(ext(n)=='py')toast('Python file ban gayi (browser me run nahi hoti)');else $('#br').click();
+}
+function idea(q){
+  const l=q.toLowerCase();
+  mkT(/calc|hisab|jod/.test(l)?1:/quiz|game|sawal/.test(l)?2:/todo|to-do|list|kaam/.test(l)?3:/clock|ghadi|time|samay/.test(l)?4:/python|script/.test(l)?5:0);
+}
+TPL.forEach((t,i)=>{const c=document.createElement('button');c.className='card';
+  c.innerHTML='<span class="ci"><svg class="ic"><use href="#i-'+t[4]+'"/></svg></span><b>'+t[0]+'</b><small>'+t[1]+'</small>';
+  c.onclick=()=>mkT(i);$('#cards').appendChild(c)});
+const nv=id=>document.querySelectorAll('#nav button').forEach(b=>b.classList.toggle('on',b.id==id));
+const hideHome=id=>()=>{$('#home').classList.remove('on');nv(id)};
+$('#nh').onclick=()=>{$('#home').classList.add('on');nv('nh')};
+$('#nc').onclick=()=>{$('#home').classList.remove('on');$('#pn').classList.remove('on');$('#dr').classList.remove('on');nv('nc')};
+$('#bm').addEventListener('click',hideHome('bm'));
+$('#ba').addEventListener('click',hideHome('ba'));
+$('#bf').addEventListener('click',hideHome('nc'));
+$('#br').addEventListener('click',hideHome('nc'));
+$('#hg').onclick=()=>idea($('#hi').value);
+$('#hi').addEventListener('keydown',e=>{if(e.key==='Enter')idea($('#hi').value)});
+$('#ho2').onclick=()=>$('#bf').click();
+$('#hc').onclick=()=>{$('#home').classList.remove('on');nv('nc')};
+ta.value=files[cur];tabsR();filesR();render();
+</script>
+</body>
+</html>
